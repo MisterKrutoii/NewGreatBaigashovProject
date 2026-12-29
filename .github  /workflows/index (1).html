@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Уравнение неразрывности потока</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#263954;--text:#edf4ff;--muted:#9db0ca;--blue:#55b8ff;--cyan:#54e0d0;--orange:#ffbd69;--red:#ff7f8c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1a3150 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:28px 20px 50px}.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}h1{font-size:clamp(27px,4vw,42px);line-height:1.1;margin:8px 0 10px}.sub{color:var(--muted);max-width:720px}.tag{border:1px solid #31506e;border-radius:999px;padding:8px 12px;color:#b8d7f4;white-space:nowrap;font-size:12px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.panel{background:linear-gradient(145deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 12px 35px #0002}.panel h2{font-size:17px;margin:0 0 14px}.visual{grid-column:1/-1}.visual-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.legend{color:var(--muted);font-size:12px}.pipebox{background:#0b1627;border:1px solid #21344d;border-radius:14px;overflow:hidden;margin-top:12px}.pipebox svg{display:block;width:100%;height:auto;min-height:220px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.metric{background:var(--panel2);border:1px solid #263d5a;border-radius:12px;padding:12px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:21px;margin-top:3px;font-variant-numeric:tabular-nums}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input{width:100%;background:#0b1627;color:var(--text);border:1px solid #344b69;border-radius:9px;padding:10px 11px;font:inherit;outline:none}.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #55b8ff22}.hint{font-size:12px;color:var(--muted);margin:7px 0 0}.section-list{display:grid;gap:10px}.section{display:grid;grid-template-columns:1fr 110px 90px 32px;gap:9px;align-items:center;background:var(--panel2);border:1px solid #263d5a;padding:10px;border-radius:11px}.section .name{font-weight:650}.section small{display:block;color:var(--muted);font-size:11px}.section input{width:100%;min-width:0;background:#0b1627;color:var(--text);border:1px solid #344b69;border-radius:8px;padding:8px;font:inherit}.speed{font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums}.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.btn{border:1px solid #3b5a7b;background:#1a3450;color:#e9f5ff;border-radius:10px;padding:9px 13px;font:inherit;font-weight:650;cursor:pointer}.btn:hover{filter:brightness(1.15)}.btn.primary{background:#087eb4;border-color:#1598d1}.btn.danger{background:#3a2330;border-color:#70404d;color:#ffb7c0}.formula{font-size:clamp(22px,3vw,30px);font-weight:750;letter-spacing:.02em;text-align:center;padding:15px;background:#0b1627;border:1px solid #29415e;border-radius:12px;margin:8px 0}.formula span{color:var(--cyan)}.steps{display:grid;gap:10px}.step{padding:11px 12px;border-left:3px solid var(--blue);background:#142238;border-radius:0 9px 9px 0}.step b{color:#d9efff}.note{font-size:12px;color:var(--muted);margin-top:12px}.toggle{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.toggle input{accent-color:var(--cyan);width:17px;height:17px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.visual{grid-column:auto}.top{display:block}.tag{display:inline-block;margin-top:12px}.metrics{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:520px){.wrap{padding:20px 12px 35px}.panel{padding:14px}.controls{grid-template-columns:1fr 1fr}.section{grid-template-columns:1fr 88px 78px 28px;gap:6px;padding:8px}.metrics{gap:6px}.metric{padding:9px}.metric strong{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div><div class="eyebrow">Интерактивная модель · гидродинамика</div><h1>Уравнение неразрывности потока</h1><div class="sub">Изменяй площадь поперечного сечения, скорость на входе и форму трубы. Посмотри, как меняется скорость жидкости при неизменном расходе.</div></div>
+ <div class="tag">Закон сохранения массы</div>
+</header>
+<div class="grid">
+<section class="panel visual">
+ <div class="visual-head"><h2>Схема трубопровода</h2><div class="legend">Толщина трубы условно показывает площадь сечения · точки — движение потока</div></div>
+ <div class="pipebox"><svg id="pipeSvg" viewBox="0 0 900 280" role="img" aria-label="Схема трубы с изменяющимся сечением и коленами"></svg></div>
+ <div class="metrics">
+  <div class="metric"><small>Объёмный расход Q</small><strong id="qMetric">—</strong><small>л/с</small></div>
+  <div class="metric"><small>Скорость на входе</small><strong id="vInMetric">—</strong><small>м/с</small></div>
+  <div class="metric"><small>Скорость на выходе</small><strong id="vOutMetric">—</strong><small>м/с</small></div>
+ </div>
+</section>
+<section class="panel">
+ <h2>Параметры потока</h2>
+ <div class="controls">
+  <div class="field"><label for="inletArea">Площадь входа S₁ (см²)</label><input id="inletArea" type="number" min="0.1" max="10000" step="0.1" value="12"></div>
+  <div class="field"><label for="inletSpeed">Скорость входа v₁ (м/с)</label><input id="inletSpeed" type="number" min="0.01" max="1000" step="0.1" value="2"></div>
+ </div>
+ <p class="hint">Эти значения задают постоянный расход Q = S₁ · v₁.</p>
+ <div style="height:1px;background:var(--line);margin:17px 0"></div>
+ <h2>Участки трубы</h2>
+ <div class="section-list" id="sections"></div>
+ <div class="btnrow"><button class="btn primary" id="addSection">＋ Добавить участок</button><button class="btn" id="reset">Сбросить пример</button></div>
+ <p class="note">Для каждого участка можно задать свою площадь. Скорость рассчитывается автоматически по формуле v = Q / S.</p>
+</section>
+<section class="panel">
+ <h2>Колена и форма трубы</h2>
+ <div class="controls">
+  <div class="field"><label for="elbows">Количество колен</label><input id="elbows" type="number" min="0" max="5" step="1" value="1"></div>
+  <div class="field"><label for="bend">Направление изгибов</label><select id="bend" style="width:100%;background:#0b1627;color:var(--text);border:1px solid #344b69;border-radius:9px;padding:10px;font:inherit"><option value="alternate">Чередовать вверх/вниз</option><option value="up">Вверх</option><option value="down">Вниз</option></select></div>
+ </div>
+ <label class="toggle" style="margin-top:14px"><input id="flowAnim" type="checkbox" checked> Анимировать движение потока</label>
+ <p class="note">Колена меняют направление трубы на схеме. В этой упрощённой модели они не учитывают потери давления и энергии на поворотах.</p>
+</section>
+<section class="panel">
+ <h2>Формула и смысл</h2>
+ <div class="formula">S₁ · v₁ = S₂ · v₂</div>
+ <div class="steps">
+  <div class="step"><b>1. Расход постоянен.</b><br>За одинаковое время через любое сечение проходит одинаковый объём жидкости (для установившегося потока несжимаемой жидкости).</div>
+  <div class="step"><b>2. Сечение уже — скорость выше.</b><br>Если площадь уменьшается в 2 раза, скорость увеличивается в 2 раза.</div>
+  <div class="step"><b>3. Сечение шире — скорость ниже.</b><br>При увеличении площади скорость потока уменьшается.</div>
+ </div>
+ <p class="note">В тетради это выводится из равенства масс: Δm₁ = Δm₂, где Δm = ρ · S · v · Δt. При постоянной плотности ρ получаем S₁v₁ = S₂v₂.</p>
+</section>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let areas=[12,6,18];
+const fmt=(n,d=2)=>Number.isFinite(n)?n.toLocaleString('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:0}):'—';
+function renderSections(){
+ $('sections').innerHTML='';
+ areas.forEach((a,i)=>{
+  const row=document.createElement('div');row.className='section';
+  const name=document.createElement('div');name.innerHTML=`<span class="name">Участок ${i+1}</span><small>Площадь сечения</small>`;
+  const inp=document.createElement('input');inp.type='number';inp.min='.1';inp.max='10000';inp.step='.1';inp.value=a;inp.setAttribute('aria-label',`Площадь участка ${i+1} в квадратных сантиметрах`);
+  inp.addEventListener('input',()=>{areas[i]=Math.max(.1,Number(inp.value)||.1);update()});
+  const speed=document.createElement('div');speed.className='speed';speed.id=`speed${i}`;speed.textContent='—';
+  const del=document.createElement('button');del.className='btn danger';del.textContent='×';del.title='Удалить участок';del.disabled=areas.length<=2;del.style.padding='5px';del.addEventListener('click',()=>{if(areas.length>2){areas.splice(i,1);renderSections();update()}});
+  row.append(name,inp,speed,del);$('sections').append(row);
+ });
+}
+function pipeDrawing(){
+ const svg=$('pipeSvg'),w=900,h=280,elbows=Math.max(0,Math.min(5,Math.round(Number($('elbows').value)||0)));
+ const n=areas.length, xs=Array.from({length:n+1},(_,i)=>55+i*(790/n));
+ const ys=[140];for(let i=1;i<=n;i++){let dir=$('bend').value==='up'?-1:$('bend').value==='down'?1:(i%2? -1:1);ys.push(140+(i%2?dir:0)*Math.min(55,elbows*15));}
+ let points=[{x:xs[0],y:ys[0]}];for(let i=1;i<=n;i++){let y=140;if(i<=elbows)y=140+( $('bend').value==='up'?-1:$('bend').value==='down'?1:(i%2?-1:1))*Math.min(55,elbows*15);points.push({x:xs[i],y});}
+ const maxA=Math.max(...areas),widths=areas.map(a=>Math.max(14,Math.min(72,14+58*Math.sqrt(a/maxA))));
+ let path=`M ${points[0].x} ${points[0].y}`;for(let i=1;i<points.length;i++){let mid=(points[i-1].x+points[i].x)/2;path+=` L ${mid-22} ${points[i-1].y} Q ${mid} ${points[i-1].y} ${mid} ${(points[i-1].y+points[i].y)/2} Q ${mid} ${points[i].y} ${mid+22} ${points[i].y} L ${points[i].x} ${points[i].y}`;}
+ let shapes='';
+ for(let i=0;i<n;i++){let x1=points[i].x,x2=points[i+1].x,y1=points[i].y,y2=points[i+1].y,ww=widths[i];shapes+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1b5b82" stroke-width="${ww+10}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#55b8ff" stroke-width="${ww}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#a9e5ff" stroke-width="2" stroke-dasharray="3 13" stroke-linecap="round" opacity=".8"/>`;let mx=(x1+x2)/2,my=(y1+y2)/2;shapes+=`<text x="${mx}" y="${my-ww/2-13}" text-anchor="middle" fill="#d9efff" font-size="13">S${i+1}: ${fmt(areas[i],1)} см²</text>`;}
+ let dots='';for(let j=0;j<24;j++){let x=65+(j*33)%760;let seg=Math.min(n-1,Math.floor((x-55)/(790/n)));let t=((x-55)/(790/n))-seg;let y=points[seg].y+(points[seg+1].y-points[seg].y)*t;dots+=`<circle class="particle" cx="${x}" cy="${y}" r="3.2" fill="#d9fff9"><animate attributeName="opacity" values=".25;1;.25" dur="${1.1+(j%5)*.2}s" repeatCount="indefinite"/></circle>`;}
+ svg.innerHTML=`<defs><linearGradient id="bgline" x1="0" x2="1"><stop stop-color="#55b8ff"/><stop offset="1" stop-color="#54e0d0"/></linearGradient></defs><path d="M25 140 H55" stroke="#54e0d0" stroke-width="3"/><path d="M45 132 L55 140 L45 148" fill="none" stroke="#54e0d0" stroke-width="3"/><text x="25" y="115" fill="#9db0ca" font-size="13">Вход</text>${shapes}${$('flowAnim').checked?dots:''}<text x="850" y="115" fill="#9db0ca" font-size="13" text-anchor="end">Выход</text><path d="M845 140 H875 M865 132 L875 140 L865 148" stroke="#54e0d0" stroke-width="3" fill="none"/>`;
+}
+function update(){
+ const s0=Math.max(.1,Number($('inletArea').value)||.1),v0=Math.max(.01,Number($('inletSpeed').value)||.01);
+ const q=s0/10000*v0; // m^3/s
+ $('qMetric').textContent=fmt(q*1000,3);$('vInMetric').textContent=fmt(v0,2);
+ const last=areas[areas.length-1]||s0,vout=q/(last/10000);$('vOutMetric').textContent=fmt(vout,2);
+ [...areas].forEach((a,i)=>{const el=$(`speed${i}`);if(el)el.textContent=fmt(q/(a/10000),2)+' м/с'});
+ pipeDrawing();
+}
+$('addSection').addEventListener('click',()=>{if(areas.length<6){areas.push(areas[areas.length-1]);renderSections();update()}});
+$('reset').addEventListener('click',()=>{areas=[12,6,18];$('inletArea').value=12;$('inletSpeed').value=2;$('elbows').value=1;$('bend').value='alternate';$('flowAnim').checked=true;renderSections();update()});
+['inletArea','inletSpeed','elbows','bend','flowAnim'].forEach(id=>$(id).addEventListener('input',update));
+$('flowAnim').addEventListener('change',update);
+renderSections();update();
+</script>
+</body></html>
